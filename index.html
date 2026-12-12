@@ -108,6 +108,14 @@ video#vid{width:100%;height:100%;object-fit:contain;background:#000;display:bloc
 .ib.off{opacity:.45}
 .ib.nudge{animation:nudge 1.6s ease-in-out infinite;border-color:var(--cy)}
 @keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(53,224,255,.55)}60%{box-shadow:0 0 0 14px rgba(53,224,255,0)}}
+.go .ghost{visibility:hidden}
+.go .t{position:absolute;left:34px;top:50%;transform:translateY(-50%);white-space:nowrap}
+.go .t::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:3px;background:#021019;vertical-align:-3px;animation:caret .7s steps(1) infinite}
+.go.typed .t::after{display:none}
+@keyframes caret{50%{opacity:0}}
+.go.pressed{transform:scale(.94)!important;box-shadow:0 4px 20px rgba(53,224,255,.8)!important;transition-duration:.12s}
+.go.pressed::after{animation:burst .7s ease-out both!important}
+@keyframes burst{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
 </style>
 </head>
 <body>
@@ -118,7 +126,7 @@ video#vid{width:100%;height:100%;object-fit:contain;background:#000;display:bloc
 <div class="wrap">
   <section id="splash">
     <h1 id="title" aria-label=""></h1>
-    <button class="go" id="start" type="button">Start the vlog</button>
+    <button class="go" id="start" type="button" aria-label="Start the vlog"><span class="ghost">Start the vlog</span><span class="t" id="sTxt"></span></button>
     <button class="ib mus" id="musS" type="button" aria-label="Music on or off" title="Music on or off"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3z"/></svg></button>
   </section>
 
@@ -154,8 +162,8 @@ const CONFIG = {
   title: "A Day in the Life of a Network Engineer",
   members: ["Vergara, Claude Dave M."],
   music: "Chasing_the_Now.mp3",      // background music file (same folder as this page)
-  musicVolume: 0.45,                 // volume on the title page and the outro
-  musicDuck: 0.07,                   // lower volume while the videos (with your voice) play
+  musicVolume: 0.6,                  // volume on the title page and the outro
+  musicDuck: 0.10,                   // lower volume while the videos (with your voice) play
   placeholderSeconds: 4              // how long a missing video placeholder plays
 };
 
@@ -169,7 +177,7 @@ const SCENES = [
   { title: "Remote troubleshooting", file: "Scene_5.mp4", color: "#8b7bff", pattern: "diag"   },
   { title: "Safety and health",      file: "Scene_6.mp4", color: "#ffd166", pattern: "lines"  },
   { title: "Fix and verify",         file: "Scene_7.mp4", color: "#3fe0a0", pattern: "rings"  },
-  { title: "Configuration",          file: "Scene_8.mp4", color: "#5aa2ff", pattern: "grid", duck: 0.02 },
+  { title: "Configuration",          file: "Scene_8.mp4", color: "#5aa2ff", pattern: "grid", duck: 0.03 },
   { title: "Wrap up",                file: "Scene_9.mp4", color: "#35e0ff", pattern: "aurora" }
 ];
 /* ================= END OF EDIT AREA ================= */
@@ -177,7 +185,7 @@ const SCENES = [
 const $ = id => document.getElementById(id);
 const vid = $("vid"), N = SCENES.length;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let cur = -1, phOn = false, phEl = 0, phLast = 0, phPaused = false, raf = 0;
+let playBlocked = false, cur = -1, phOn = false, phEl = 0, phLast = 0, phPaused = false, raf = 0;
 const pad = n => String(n).padStart(2, "0");
 const fmt = s => isFinite(s) ? pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60)) : "--:--";
 
@@ -213,9 +221,9 @@ function select(i) {
       $("deckw").classList.remove("out", "gone"); restart($("deckw"), "in"); $("stage").classList.remove("swapping"); icon();
     };
     vid.addEventListener("loadeddata", reveal); vid.addEventListener("error", reveal); setTimeout(reveal, 1500);
-    vid.src = s.file; vid.load(); const p = vid.play(); if (p && p.catch) p.catch(() => {});
+    vid.src = s.file; vid.load(); const p = vid.play(); if (p && p.catch) p.catch(() => { playBlocked = true; $("pp").classList.add("nudge"); });
   };
-  if (first) apply();
+  if (first) setTimeout(apply, 2000); // 2 second pause before the first video
   else { $("stage").classList.add("swapping"); $("deckw").classList.remove("in"); restart($("deckw"), "out"); setTimeout(apply, 520); }
 }
 function showPH() {
@@ -258,11 +266,28 @@ $("pp").onclick = toggle; $("prev").onclick = () => select(Math.max(cur - 1, 0))
 $("mute").onclick = () => { vid.muted = !vid.muted; $("mute").style.opacity = vid.muted ? .5 : 1; };
 $("vol").oninput = e => { vid.volume = +e.target.value; vid.muted = false; $("mute").style.opacity = 1; };
 $("fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-$("start").onclick = () => {
+let launched = false, typed = false, typeTimer = 0;
+const LABEL = "Start the vlog";
+function launch() {
+  if (launched) return; launched = true;
   $("splash").classList.add("out"); $("stage").classList.add("on");
-  try { const r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
   window.scrollTo({ top: 0 }); setTimeout(() => $("splash").style.display = "none", 700); select(0);
-};
+}
+function finishTyping() { clearTimeout(typeTimer); $("sTxt").textContent = LABEL; $("start").classList.add("typed"); typed = true; }
+function pressAndLaunch() { if (launched) return; $("start").classList.add("pressed"); setTimeout(launch, 280); }
+function typeLabel() {
+  let i = 0;
+  (function step() {
+    if (typed) return; $("sTxt").textContent = LABEL.slice(0, ++i);
+    if (i < LABEL.length) typeTimer = setTimeout(step, 80 + Math.random() * 70);
+    else { typed = true; $("start").classList.add("typed"); typeTimer = setTimeout(autoPress, 800); }
+  })();
+}
+// If the browser allows sound (the music started), press the button automatically.
+// If it does not, wait for the first click or key press, then launch.
+function autoPress() { if (!launched && bgmGo) pressAndLaunch(); }
+$("start").onclick = () => { finishTyping(); pressAndLaunch(); };
+setTimeout(typeLabel, 2300);
 document.addEventListener("keydown", e => {
   if (cur < 0 || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); toggle(); }
@@ -286,7 +311,11 @@ function startBgm() {
   if (bgmGo || !musicOk) return; const p = bgm.play();
   if (p && p.then) p.then(() => { bgmGo = true; $("musS").classList.remove("nudge"); }).catch(() => { $("musS").classList.add("nudge"); });
 }
-function onGesture() { if (!bgmGo) lastGesture = performance.now(); startBgm(); }
+function onGesture(e) {
+  if (!bgmGo) lastGesture = performance.now(); startBgm();
+  if (playBlocked) { playBlocked = false; $("pp").classList.remove("nudge"); vid.play().catch(() => {}); }
+  if (!launched && !(e && e.target && e.target.closest && e.target.closest(".mus"))) { finishTyping(); pressAndLaunch(); }
+}
 bgm.addEventListener("error", () => { musicOk = false; document.querySelectorAll("#musS,#musC").forEach(b => b.style.display = "none"); });
 setTimeout(startBgm, 2000); // start automatically 2 seconds after the page opens
 ["pointerdown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, onGesture, { passive: true }));
