@@ -13,7 +13,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
 code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 #bg{position:fixed;inset:0;z-index:0}
-.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
+.grain{position:fixed;inset:-50%;z-index:1;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(0,0)}}
 .vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.6))}
 .wrap{position:relative;z-index:2}
@@ -25,8 +25,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 #splash.out{opacity:0;transform:scale(1.06);filter:blur(10px);pointer-events:none;position:absolute;inset:0}
 h1{margin:0;font-size:clamp(40px,8.2vw,110px);line-height:1.02;letter-spacing:-.035em;font-weight:700;max-width:1100px}
 .w{display:inline-block;white-space:nowrap}
-.l{display:inline-block;padding:0 .02em .16em;margin-bottom:-.16em;background:linear-gradient(110deg,#fff 0%,var(--cy) 45%,var(--am) 75%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s cubic-bezier(.2,.8,.2,1) var(--d) both,shim 6s linear calc(var(--d) * 3) infinite}
-@keyframes rise{from{opacity:0;transform:translateY(.7em) rotateX(70deg) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.l{display:inline-block;padding:0 .02em .16em;margin-bottom:-.16em;background:linear-gradient(110deg,#fff 0%,var(--cy) 45%,var(--am) 75%,#fff 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s cubic-bezier(.2,.8,.2,1) var(--d) both}
+@keyframes rise{from{opacity:0;transform:translateY(.7em) scale(.96)}to{opacity:1;transform:none}}
 @keyframes shim{from{background-position:0 0}to{background-position:-300% 0}}
 @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .go{position:relative;margin-top:56px;border:0;border-radius:999px;padding:17px 34px;font-weight:600;font-size:17px;color:#021019;background:linear-gradient(120deg,var(--cy),#7fc4ff 60%,var(--am));box-shadow:0 10px 40px rgba(53,224,255,.35);transition:transform .25s,box-shadow .25s;animation:fade 1s 1.4s both}
@@ -36,28 +36,28 @@ h1{margin:0;font-size:clamp(40px,8.2vw,110px);line-height:1.02;letter-spacing:-.
 
 /* stage */
 @property --ac{syntax:"<color>";inherits:true;initial-value:#35e0ff}
-#stage{transition:--ac 1s ease;display:none;position:fixed;inset:0;z-index:3;--ac:#35e0ff;perspective:1500px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--ac) 16%,#050810),#02040a 78%)}
+#stage{transition:--ac 1s ease;display:none;position:fixed;inset:0;z-index:3;--ac:#35e0ff;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--ac) 16%,#050810),#02040a 78%)}
 #stage.on{display:grid;place-items:center;padding:24px 24px 96px;animation:fade .8s both}
 #stage.idle{cursor:none}
 #stage.swapping #pat,#stage.swapping #amb{opacity:0;transition-delay:0s}
-#pat{transition:opacity .6s ease;position:absolute;inset:0;pointer-events:none;--sz:56px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%);animation:fade 1s both}
-#stage[data-pattern=grid] #pat{background-image:linear-gradient(color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px);background-size:var(--sz) var(--sz);animation:drift 12s linear infinite}
-#stage[data-pattern=dots] #pat{--sz:34px;background-image:radial-gradient(color-mix(in srgb,var(--ac) 45%,transparent) 1.6px,transparent 2.4px);background-size:var(--sz) var(--sz);animation:drift 10s linear infinite}
+#pat{will-change:transform;transition:opacity .6s ease;position:absolute;inset:0;pointer-events:none;--sz:56px;-webkit-mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 25%,transparent 78%);animation:fade 1s both}
+#stage[data-pattern=grid] #pat{background-image:linear-gradient(color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ac) 16%,transparent) 1px,transparent 1px);background-size:var(--sz) var(--sz)}
+#stage[data-pattern=dots] #pat{--sz:34px;background-image:radial-gradient(color-mix(in srgb,var(--ac) 45%,transparent) 1.6px,transparent 2.4px);background-size:var(--sz) var(--sz)}
 #stage[data-pattern=rings] #pat{background:repeating-radial-gradient(circle at 50% 50%,transparent 0 54px,color-mix(in srgb,var(--ac) 22%,transparent) 55px 56px);animation:breathe 7s ease-in-out infinite alternate}
 #stage[data-pattern=diag] #pat{--sz:48px;background:repeating-linear-gradient(115deg,transparent 0 var(--sz),color-mix(in srgb,var(--ac) 18%,transparent) calc(var(--sz) + 1px) calc(var(--sz) + 2px));background-size:100% 100%;animation:breathe 9s ease-in-out infinite alternate}
-#stage[data-pattern=lines] #pat{background:repeating-linear-gradient(0deg,transparent 0 30px,color-mix(in srgb,var(--ac) 14%,transparent) 31px 32px);animation:scan 6s linear infinite}
+#stage[data-pattern=lines] #pat{background:repeating-linear-gradient(0deg,transparent 0 30px,color-mix(in srgb,var(--ac) 14%,transparent) 31px 32px)}
 #stage[data-pattern=aurora] #pat{background:radial-gradient(42% 50% at 22% 32%,color-mix(in srgb,var(--ac) 34%,transparent),transparent),radial-gradient(42% 50% at 80% 68%,color-mix(in srgb,#8b7bff 34%,transparent),transparent);animation:breathe 8s ease-in-out infinite alternate}
 @keyframes drift{to{background-position:var(--sz) var(--sz)}}
 @keyframes scan{to{background-position:0 -32px}}
 @keyframes breathe{from{transform:scale(1)}to{transform:scale(1.18)}}
-#amb{transition:opacity .8s ease .25s;position:absolute;left:50%;top:50%;width:116vw;height:116vh;transform:translate(-50%,-50%);filter:blur(70px) saturate(1.8) brightness(.95);opacity:.55;pointer-events:none}
-#deckw{position:relative;width:min(90vw,calc((100vh - 140px) * 1.7778));aspect-ratio:16/9;transform-style:preserve-3d}
+#amb{transition:opacity .8s ease .25s;position:absolute;left:50%;top:50%;width:116vw;height:116vh;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
+#deckw{position:relative;width:min(90vw,calc((100vh - 140px) * 1.7778));aspect-ratio:16/9}
 #deckw.out{animation:dOut .5s ease forwards}
 #deckw.in{animation:dIn .8s cubic-bezier(.22,.7,.2,1) both}
 @keyframes dOut{to{opacity:0;transform:scale(.985)}}
 @keyframes dIn{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
 #deck{position:absolute;inset:0;border-radius:22px;padding:3px;overflow:hidden;background:#000;box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 130px color-mix(in srgb,var(--ac) 32%,transparent)}
-#deck::before{content:"";position:absolute;inset:-65%;background:conic-gradient(from 0deg,transparent 0 52%,var(--ac) 76%,#fff 80%,transparent 88%);animation:spin 4.5s linear infinite}
+#deck::before{content:"";position:absolute;inset:-65%;background:conic-gradient(from 0deg,transparent 0 52%,var(--ac) 76%,#fff 80%,transparent 88%);animation:spin 6s linear infinite;will-change:transform}
 @keyframes spin{to{transform:rotate(360deg)}}
 #frame{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;background:#000}
 .cn{position:absolute;width:24px;height:24px;border:2px solid var(--ac);pointer-events:none;z-index:2}
@@ -162,6 +162,7 @@ const CONFIG = {
   title: "A Day in the Life of a Network Engineer",
   members: ["Vergara, Claude Dave M."],
   music: "Chasing_the_Now.mp3",      // background music file (same folder as this page)
+  ambient: true,                     // glow around the video; set to false for the lightest, smoothest version
   musicVolume: 0.6,                  // volume on the title page and the outro
   musicDuck: 0.10,                   // lower volume while the videos (with your voice) play
   placeholderSeconds: 4              // how long a missing video placeholder plays
@@ -301,7 +302,8 @@ document.addEventListener("keydown", e => {
 
 /* ---- ambient glow from the video ---- */
 const amb = $("amb"), actx = amb.getContext("2d");
-(function ambLoop() { if (!phOn && vid.readyState >= 2 && !vid.paused) { try { actx.drawImage(vid, 0, 0, 48, 27); } catch (e) {} } requestAnimationFrame(ambLoop); })();
+try { actx.filter = "saturate(1.8) brightness(.95)"; } catch (e) {}
+setInterval(() => { if (CONFIG.ambient !== false && !phOn && vid.readyState >= 2 && !vid.paused) { try { actx.drawImage(vid, 0, 0, 48, 27); } catch (e) {} } }, 150);
 
 /* ---- background music ---- */
 const bgm = new Audio(CONFIG.music); bgm.loop = true; bgm.volume = 0; bgm.preload = "auto";
@@ -332,24 +334,31 @@ $("musS").onclick = toggleMusic; $("musC").onclick = toggleMusic;
 
 /* ---- auto-hide controls ---- */
 let idleT = 0;
+let idleOn = false;
 function wake() {
-  $("stage").classList.remove("idle"); clearTimeout(idleT);
-  idleT = setTimeout(() => { if (cur >= 0 && (phOn ? !phPaused : !vid.paused)) $("stage").classList.add("idle"); }, 2800);
+  if (idleOn) { $("stage").classList.remove("idle"); idleOn = false; }
+  clearTimeout(idleT);
+  idleT = setTimeout(() => { if (cur >= 0 && (phOn ? !phPaused : !vid.paused)) { $("stage").classList.add("idle"); idleOn = true; } }, 2800);
 }
 ["mousemove", "mousedown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, wake, { passive: true }));
 
 /* ---- mouse effects ---- */
 const mouse = { x: -9999, y: -9999 };
+let mvPending = false, mvEv = null;
 document.addEventListener("mousemove", e => {
-  mouse.x = e.clientX; mouse.y = e.clientY;
-  document.documentElement.style.setProperty("--mx", e.clientX + "px"); document.documentElement.style.setProperty("--my", e.clientY + "px");
-});
+  if (launched) return; mvEv = e;
+  if (mvPending) return; mvPending = true;
+  requestAnimationFrame(() => {
+    mvPending = false; if (!mvEv) return; mouse.x = mvEv.clientX; mouse.y = mvEv.clientY;
+    document.documentElement.style.setProperty("--mx", mouse.x + "px"); document.documentElement.style.setProperty("--my", mouse.y + "px");
+  });
+}, { passive: true });
 
 /* ---- animated network background ---- */
-const cv = $("bg"), cx = cv.getContext("2d"); let W, H, nodes = [], pulses = [], DPR = Math.min(devicePixelRatio || 1, 2);
+const cv = $("bg"), cx = cv.getContext("2d"); let W, H, nodes = [], pulses = [], DPR = 1;
 function resize() {
   W = cv.width = innerWidth * DPR; H = cv.height = innerHeight * DPR; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
-  nodes = []; const n = Math.min(150, Math.round(innerWidth * innerHeight / 15000));
+  nodes = []; const n = Math.min(70, Math.round(innerWidth * innerHeight / 24000));
   for (let i = 0; i < n; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28 * DPR, vy: (Math.random() - .5) * .28 * DPR, r: (1 + Math.random() * 1.4) * DPR, hub: Math.random() < .09 });
 }
 function draw() {
@@ -371,8 +380,8 @@ function draw() {
     const a = nodes[Math.floor(Math.random() * nodes.length)]; if (a) { const near = nodes.filter(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < D); if (near.length) pulses.push({ a, b: near[Math.floor(Math.random() * near.length)], t: 0 }); }
   }
   pulses = pulses.filter(p => (p.t += .03) < 1);
-  for (const p of pulses) { const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t; cx.fillStyle = "#fff"; cx.shadowColor = "#35e0ff"; cx.shadowBlur = 14 * DPR; cx.beginPath(); cx.arc(x, y, 2.2 * DPR, 0, 6.283); cx.fill(); cx.shadowBlur = 0; }
-  if (!reduce) requestAnimationFrame(draw);
+  for (const p of pulses) { const x = p.a.x + (p.b.x - p.a.x) * p.t, y = p.a.y + (p.b.y - p.a.y) * p.t; cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(x, y, 2.2 * DPR, 0, 6.283); cx.fill(); }
+  if (!reduce && !launched) setTimeout(() => requestAnimationFrame(draw), 33);
 }
 addEventListener("resize", resize); resize(); draw();
 </script>
